@@ -30,8 +30,39 @@ class Storage:
         except Exception:
             raise Exception("somthing is wrong")
 
+    def get_data(self):
+        try:
+            if self.__file_path.exists():
+                with self.__file_path.open("r", encoding="utf-8") as f:
+                    items = json.load(f)
+
+                return items
+            else:
+                items = []
+
+                return items
+
+        except Exception:
+            raise Exception("somthing is wrong")
+
+    def search_data(self, search_text):
+
+        if self.__file_path.exists():
+            with self.__file_path.open("r", encoding="utf-8") as f:
+                items = json.load(f)
+
+            for search_data in items:
+                if search_data["title"] in search_text:
+                    return search_data
+            return f"{search_text} not found"
+
+        else:
+            return None
+
 
 con = Convertor()
 sc = Scraper(con)
 store = Storage(sc)
-store.save_data()
+# store.save_data()
+
+print(store.search_data("The Black Maria"))

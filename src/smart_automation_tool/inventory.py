@@ -51,13 +51,23 @@ class Inventory:
         except Exception:
             raise Exception("somthing is wrong")
 
+    def search_data(self, search_text):
 
-#         need to write a separate file add items data -> can get polymorphism method
-#         two files data at once
+        if self.__file_path.exists():
+            with self.__file_path.open("r", encoding="utf-8") as f:
+                items = json.load(f)
+
+            for search_data in items:
+                if search_data["title"] in search_text:
+                    return search_data
+            return f"{search_text} not found"
+
+        else:
+            return None
 
 
 item = Item("The Jungle Crown", 2812.81, "In stock")
 inventory = Inventory(item)
 # inventory.save_data()
 
-print(inventory.get_data())
+print(inventory.search_data("The Jungle Crown"))
