@@ -17,4 +17,4 @@ class Convertor:
             lkr_price = response["conversion_rates"]['LKR']
             return lkr_price
         except requests.exceptions.RequestException as e:
-            raise Exception(e)
+            raise Exception(f"somthing is wrong {e}")

@@ -1,0 +1,12 @@
+[
+    {
+        "title": "Soap",
+        "price": 281.12,
+        "is_stock": "In stock"
+    },
+    {
+        "title": "The Jungle Crown",
+        "price": 2812.81,
+        "is_stock": "In stock"
+    }
+]
