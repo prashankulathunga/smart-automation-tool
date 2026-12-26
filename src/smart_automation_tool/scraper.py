@@ -14,15 +14,17 @@ class Scraper:
 
     def get_scraper(self):
         for pg in range(1, self.count):
-            url = f"https://books.toscrape.com/catalogue/page-{pg}.html"
-            page = requests.get(url)
 
-            soup = BeautifulSoup(page.content, 'html.parser')
+            try:
+                url = f"https://books.toscrape.com/catalogue/page-{pg}.html"
+                page = requests.get(url)
+                soup = BeautifulSoup(page.content, 'html.parser')
+            except Exception as e:
+                raise Exception(e)
 
-            if soup:
-                h3_tags = soup.find_all('h3')
-                for h3 in h3_tags:
-                    self._title_list.append(h3.text)
+            h3_tags = soup.find_all('h3')
+            for h3 in h3_tags:
+                self._title_list.append(h3.text)
 
             p_tag = soup.find_all('p', class_="price_color")
             for p in p_tag:
