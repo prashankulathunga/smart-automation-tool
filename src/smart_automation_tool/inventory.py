@@ -8,16 +8,15 @@ from smart_automation_tool.storage import Storage
 
 
 class Inventory:
-    def __init__(self, data, file_path):
-        self.__item = data
+    def __init__(self, file_path):
         self.__new_items = []
         self.__file_path = Path(file_path)
 
-    def save_data(self):
+    def save_data(self, data):
         self.__new_items.append(
             {
-                "title": self.__item.title,
-                "price": self.__item.price,
+                "title": data.title,
+                "price": data.price,
                 "is_stock": "In stock",
             },
         )
@@ -64,7 +63,7 @@ class Inventory:
                 for search_data in items:
                     if search_data["title"] in search_text:
                         return search_data
-                return f"{search_text} not found"
+                return None
 
             else:
                 return None
@@ -122,14 +121,9 @@ class Inventory:
 
 item = Item("The Horizon", 8764.02, "In stock")
 
-inventory1 = Inventory(item, "inventory.json")
-inventory2 = Inventory(item, "book_list.json")
+inventory1 = Inventory("inventory.json")
+inventory2 = Inventory("book_list.json")
 
 con = Convertor()
 sc = Scraper(con)
-store = Storage(sc, "book_list.json")
-
-# print(store.save_data())
-
-print(inventory1.get_data())
-print(inventory2.get_data())
+store = Storage("book_list.json")
