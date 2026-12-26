@@ -1,14 +1,17 @@
 import json
 from pathlib import Path
 
+from smart_automation_tool.convertor import Convertor
 from smart_automation_tool.item import Item
+from smart_automation_tool.scraper import Scraper
+from smart_automation_tool.storage import Storage
 
 
 class Inventory:
-    def __init__(self, data):
+    def __init__(self, data, file_path):
         self.__item = data
         self.__new_items = []
-        self.__file_path = Path("inventory.json")
+        self.__file_path = Path(file_path)
 
     def save_data(self):
         self.__new_items.append(
@@ -53,21 +56,55 @@ class Inventory:
 
     def search_data(self, search_text):
 
-        if self.__file_path.exists():
-            with self.__file_path.open("r", encoding="utf-8") as f:
-                items = json.load(f)
+        try:
+            if self.__file_path.exists():
+                with self.__file_path.open("r", encoding="utf-8") as f:
+                    items = json.load(f)
 
-            for search_data in items:
-                if search_data["title"] in search_text:
-                    return search_data
-            return f"{search_text} not found"
+                for search_data in items:
+                    if search_data["title"] in search_text:
+                        return search_data
+                return f"{search_text} not found"
 
-        else:
-            return None
+            else:
+                return None
+        except Exception:
+            raise Exception("somthing is wrong")
+
+    def update_data(self, search_text):
+        try:
+
+            if self.__file_path.exists():
+                with self.__file_path.open("r", encoding="utf-8") as f:
+                    items = json.load(f)
+
+                for search_data in items:
+                    if search_data["title"] in search_text:
+                        search_data["title"] = self.__item.title
+                        search_data["price"] = self.__item.price
+                        search_data["is_stock"] = self.__item.is_stock
+                        break
+                    else:
+                        return f"{search_text} not found"
+
+                with self.__file_path.open("w", encoding="utf-8") as f:
+                    json.dump(items, f, ensure_ascii=False, indent=4)
+                    return "file updated successfully"
+
+            else:
+                return None
+        except Exception:
+            raise Exception("somthing is wrong")
 
 
 item = Item("The Jungle Crown", 2812.81, "In stock")
-inventory = Inventory(item)
-# inventory.save_data()
 
-print(inventory.search_data("The Jungle Crown"))
+inventory1 = Inventory(item, "inventory.json")
+inventory2 = Inventory(item, "book_list.json")
+
+con = Convertor()
+sc = Scraper(con)
+store = Storage(sc, "book_list.json")
+
+print(inventory1.search_data("The Jungle Crown"))
+print(inventory2.search_data("Set Me Free"))
