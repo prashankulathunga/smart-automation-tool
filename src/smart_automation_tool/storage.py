@@ -2,6 +2,7 @@ import json
 import shutil
 from pathlib import Path
 
+from smart_automation_tool.convertor import Convertor
 from smart_automation_tool.scraper import Scraper
 
 
@@ -10,6 +11,8 @@ class Storage:
         self.scrap = scrap
         self.__file_path = Path("book_list.json")
         self.__backup_path = Path("book_list_backup.json")
+
+    # need to convert price GBP -> LKR
 
     def save_scrap_list(self):
 
@@ -23,6 +26,7 @@ class Storage:
         print(f'file stored {self.__file_path}')
 
 
-sc = Scraper()
+con = Convertor()
+sc = Scraper(con)
 store = Storage(sc)
 store.save_scrap_list()

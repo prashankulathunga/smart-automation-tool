@@ -3,11 +3,12 @@ import requests
 
 
 class Scraper:
-    def __init__(self):
+    def __init__(self, convertor):
         self._title_list = []
         self._price_list = []
         self._stock_list = []
         self._scrap_list = []
+        self.convertor = convertor
 
         self._page_size = 20
         self.count = 3
@@ -28,7 +29,9 @@ class Scraper:
 
             p_tag = soup.find_all('p', class_="price_color")
             for p in p_tag:
-                self._price_list.append(p.text)
+                p_price = p.text[1:]
+                lkr_price = round(float(p_price) * float(self.convertor.fetch_currency), 2)
+                self._price_list.append(lkr_price)
 
             is_stock = soup.find_all("p", class_="instock")
             for stock in is_stock:
