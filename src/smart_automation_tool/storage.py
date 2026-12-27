@@ -10,7 +10,8 @@ class Storage:
         if self.__file_path.exists():
             try:
                 with self.__file_path.open("w", encoding="utf-8") as f:
-                    json.dump(data.get_data(), f, ensure_ascii=False, indent=4)
-                print(f'file stored {self.__file_path}')
+                    json.dump(data, f, ensure_ascii=False, indent=4)
+                return f'file stored {self.__file_path}'
             except Exception:
                 raise Exception("somthing is wrong")
+        return None

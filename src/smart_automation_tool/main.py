@@ -1,16 +1,17 @@
 from smart_automation_tool.convertor import Convertor
 from smart_automation_tool.inventory import Inventory
-from smart_automation_tool.item import Item
 from smart_automation_tool.scraper import Scraper
 from smart_automation_tool.storage import Storage
 
 
 class Main:
-    def __init__(self, scrap, sc_store, inventory):
+    def __init__(self, scrap, sc_store, inventory_sc, inventory_cus):
         self.running = True
         self.__scrap = scrap
         self.__sc_store = sc_store
-        self.__inventory = inventory
+        self.__inventory_sc = inventory_sc
+        self.__inventory_cus = inventory_cus
+        self.common_list = [inventory_sc, inventory_cus]
         self.temp_list = []
 
     @staticmethod
@@ -29,7 +30,7 @@ class Main:
             "View Scrape Books",
             "View All Books",
             "Search Books",
-            "Again Scrape Books",
+            "Generate Scrape Books",
             "Add Book",
             "Update Book",
             "Delete Book",
@@ -38,13 +39,90 @@ class Main:
         ]
 
         for index, option in enumerate(options, start=1):
-            print(f"  {index:02d}. {option}")
+            print(f"  {index:2d}. {option}")
 
         print("-" * 48)
 
     @staticmethod
     def pause():
         input("\nPress Enter to continue...")
+
+    def view_scrape_books(self):
+        try:
+            print(self.__scrap.get_data())
+            self.pause()
+        except ModuleNotFoundError:
+            print("\nPlease install the package 'scrapy' first.")
+
+    def view_all_books(self):
+        try:
+            for inv in self.common_list:
+                print(inv.get_data())
+                self.pause()
+        except ModuleNotFoundError:
+            print("\nPlease install the package 'scrapy' first.")
+
+    def search_books(self):
+        try:
+            user_input_search = str(
+                input("\nInsert search book title: ").strip(),
+            )
+            for inv in self.common_list:
+                res = inv.search_data(user_input_search)
+                if res:
+                    self.temp_list.append(res)
+            print(self.temp_list)
+            self.temp_list = []
+            self.pause()
+
+        except ModuleNotFoundError:
+            print("\nPlease install the package 'scrapy' first.")
+
+    def gen_scrape_books(self):
+        try:
+            print(self.__sc_store.save_data(self.__scrap.get_data()))
+            self.pause()
+        except ModuleNotFoundError:
+            print("\nPlease install the package 'scrapy' first.")
+
+    def add_book(self):
+        try:
+            user_input_title = str(input("\nInsert book title: ").strip())
+            user_input_price = float(input("\nInsert book price: ").strip())
+            temp_data = {"title": user_input_title, "price": user_input_price}
+            print(self.__inventory_cus.save_book(temp_data))
+            self.pause()
+
+        except ModuleNotFoundError:
+            print("\nPlease install the package 'scrapy' first.")
+
+    def update_book(self):
+        try:
+            search_input = str(input("\nInsert search book title: ").strip())
+            user_input_title = str(input("\nInsert book title: ").strip())
+            user_input_price = float(input("\nInsert book price: ").strip())
+            user_input_stock = str(input("\nInsert book stock (y/n): ").strip())
+            is_stock = "In Stock" if user_input_stock.lower() == "y" else "Out of Stock"
+            temp_data = {
+                "title": user_input_title,
+                "price": user_input_price,
+                "is_stock": is_stock,
+            }
+
+            print(self.__inventory_cus.update_data(search_input, temp_data))
+            self.pause()
+
+        except ModuleNotFoundError:
+            print("\nPlease install the package 'scrapy' first.")
+
+    def delete_book(self):
+        try:
+            user_input_title = str(input("\nInsert book title: ").strip())
+            print(self.__inventory_cus.delete_data(user_input_title))
+            self.pause()
+
+        except ModuleNotFoundError:
+            print("\nPlease install the package 'scrapy' first.")
 
     def run(self):
 
@@ -53,38 +131,26 @@ class Main:
                 self.header()
                 self.menu()
 
-                user_input_main = int(input("\nSelect an option (01-10): ").strip())
+                user_input_main = int(input("\nSelect an option (1-9): ").strip())
 
                 if user_input_main in [1, 2, 3, 4, 5, 6, 7, 8, 9]:
                     match user_input_main:
                         case 1:
-                            print(self.__scrap.get_data())
-                            self.pause()
+                            self.view_scrape_books()
                         case 2:
-                            for inv in self.__inventory:
-                                print(inv.get_data())
-                                self.pause()
+                            self.view_all_books()
                         case 3:
-                            user_input_search = str(
-                                input("\nInsert search book title: ").strip(),
-                            )
-                            for inv in self.__inventory:
-                                res = inv.search_data(user_input_search)
-                                if res:
-                                    self.temp_list.append(res)
-                            print(self.temp_list)
-                            self.temp_list = []
-                            self.pause()
+                            self.search_books()
                         case 4:
-                            print("four")
+                            self.gen_scrape_books()
                         case 5:
-                            print("five")
+                            self.add_book()
                         case 6:
-                            print("six")
+                            self.update_book()
                         case 7:
-                            print("seven")
+                            self.delete_book()
                         case 8:
-                            print("eight")
+                            pass
                         case 9:
                             self.running = False
                 else:
@@ -101,8 +167,11 @@ con = Convertor()
 sc = Scraper(con)
 store = Storage("book_list.json")
 
-sc_inventory = Inventory("inventory.json")
-cus_inventory = Inventory("book_list.json")
+cus_inventory = Inventory("inventory.json")
+sc_inventory = Inventory("book_list.json")
 
-main = Main(sc, store, [sc_inventory, cus_inventory])
+main = Main(sc, store, sc_inventory, cus_inventory)
 main.run()
+
+# Todo: need to re organize switch method its switch cases need to place inside each
+#  static methods, then this methods need to attach with switch cases.

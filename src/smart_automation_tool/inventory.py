@@ -12,11 +12,11 @@ class Inventory:
         self.__new_items = []
         self.__file_path = Path(file_path)
 
-    def save_data(self, data):
+    def save_book(self, data):
         self.__new_items.append(
             {
-                "title": data.title,
-                "price": data.price,
+                "title": data["title"],
+                "price": data["price"],
                 "is_stock": "In stock",
             },
         )
@@ -70,7 +70,7 @@ class Inventory:
         except Exception:
             raise Exception("somthing is wrong")
 
-    def update_data(self, search_text):
+    def update_data(self, search_text, data):
         try:
 
             if self.__file_path.exists():
@@ -79,9 +79,9 @@ class Inventory:
 
                 for search_data in items:
                     if search_data["title"] in search_text:
-                        search_data["title"] = self.__item.title
-                        search_data["price"] = self.__item.price
-                        search_data["is_stock"] = self.__item.is_stock
+                        search_data["title"] = data["title"]
+                        search_data["price"] = data["price"]
+                        search_data["is_stock"] = data["is_stock"]
                         break
 
                 with self.__file_path.open("w", encoding="utf-8") as f:

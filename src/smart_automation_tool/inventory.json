@@ -3,5 +3,15 @@
         "title": "The Horizon",
         "price": 8764.02,
         "is_stock": "In stock"
+    },
+    {
+        "title": "The New Title",
+        "price": 2319.22,
+        "is_stock": "Out of Stock"
+    },
+    {
+        "title": "Test Book",
+        "price": 2311.92,
+        "is_stock": "In stock"
     }
 ]
