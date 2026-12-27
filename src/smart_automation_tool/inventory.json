@@ -13,5 +13,10 @@
         "title": "Test Book Updated",
         "price": 5241.99,
         "is_stock": "In Stock"
+    },
+    {
+        "title": "The Wolf",
+        "price": 1100.12,
+        "is_stock": "In stock"
     }
 ]

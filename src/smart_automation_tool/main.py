@@ -1,4 +1,5 @@
 from smart_automation_tool.convertor import Convertor
+from smart_automation_tool.excel_exporter import ExcelExporter
 from smart_automation_tool.inventory import Inventory
 from smart_automation_tool.item import Item
 from smart_automation_tool.scraper import Scraper
@@ -57,9 +58,11 @@ class Main:
 
     def view_all_books(self):
         try:
+            temp_data = []
             for inv in self.common_list:
-                print(inv.get_data())
-                self.pause()
+                temp_data.extend(inv.get_data())
+            print(temp_data)
+            self.pause()
         except ModuleNotFoundError:
             print("\nPlease install the package 'scrapy' first.")
 
@@ -123,25 +126,14 @@ class Main:
 
     def export_summary_report(self):
         try:
+            all_data = []
             for inv in self.common_list:
-                temp_data = inv.get_data()
-                total_books = len(temp_data)
-                cheapest_book = min(temp_data, key=lambda x: x["price"])
-                most_expensive_book = max(temp_data, key=lambda x: x["price"])
-                avg_price = sum(x["price"] for x in temp_data) / total_books
+                all_data.extend(inv.get_data())
 
-                # TODO: need to continue this function -> (get two records in two
-                #  files when call cheapest and expensive | get length of one file
-                #  only now its need to create) - and need to find why miss item
-                #  class and how to combine it this system and best oop
+            exporter = ExcelExporter()
+            exporter.export_data(all_data)
 
-
-                print(total_books)
-                print(cheapest_book)
-                print(most_expensive_book)
-                print(avg_price)
-
-                self.pause()
+            self.pause()
         except ModuleNotFoundError:
             print("\nPlease install the package 'scrapy' first.")
 

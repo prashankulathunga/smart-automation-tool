@@ -49,8 +49,6 @@ class Scraper:
 
         itr_count = self._page_size * (self.count - 1)
 
-        # TODO: need to combine Item().to_dict() ->
-
         for i in range(itr_count):
             sc_dic = Item(
                 title=self.__title_list[i],

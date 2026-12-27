@@ -1,11 +1,6 @@
 import json
 from pathlib import Path
 
-from smart_automation_tool.convertor import Convertor
-from smart_automation_tool.item import Item
-from smart_automation_tool.scraper import Scraper
-from smart_automation_tool.storage import Storage
-
 
 class Inventory:
     def __init__(self, file_path):
