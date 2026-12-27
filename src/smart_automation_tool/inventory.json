@@ -10,8 +10,8 @@
         "is_stock": "Out of Stock"
     },
     {
-        "title": "Test Book",
-        "price": 2311.92,
-        "is_stock": "In stock"
+        "title": "Test Book Updated",
+        "price": 5241.99,
+        "is_stock": "In Stock"
     }
 ]

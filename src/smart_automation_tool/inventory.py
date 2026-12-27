@@ -12,14 +12,8 @@ class Inventory:
         self.__new_items = []
         self.__file_path = Path(file_path)
 
-    def save_book(self, data):
-        self.__new_items.append(
-            {
-                "title": data["title"],
-                "price": data["price"],
-                "is_stock": "In stock",
-            },
-        )
+    def save_book(self, save_item):
+        self.__new_items.append(save_item.to_dict())
 
         try:
             if self.__file_path.exists():
@@ -70,7 +64,7 @@ class Inventory:
         except Exception:
             raise Exception("somthing is wrong")
 
-    def update_data(self, search_text, data):
+    def update_data(self, search_text, save_item):
         try:
 
             if self.__file_path.exists():
@@ -79,9 +73,9 @@ class Inventory:
 
                 for search_data in items:
                     if search_data["title"] in search_text:
-                        search_data["title"] = data["title"]
-                        search_data["price"] = data["price"]
-                        search_data["is_stock"] = data["is_stock"]
+                        search_data["title"] = save_item.title
+                        search_data["price"] = save_item.price
+                        search_data["is_stock"] = save_item.is_stock
                         break
 
                 with self.__file_path.open("w", encoding="utf-8") as f:
@@ -108,7 +102,6 @@ class Inventory:
                     else:
                         temp_list.append(search_data)
 
-                print(temp_list)
                 with self.__file_path.open("w", encoding="utf-8") as f:
                     json.dump(temp_list, f, ensure_ascii=False, indent=4)
                     return "file delete successfully"
@@ -117,13 +110,3 @@ class Inventory:
                 return None
         except Exception:
             raise Exception("somthing is wrong")
-
-
-item = Item("The Horizon", 8764.02, "In stock")
-
-inventory1 = Inventory("inventory.json")
-inventory2 = Inventory("book_list.json")
-
-con = Convertor()
-sc = Scraper(con)
-store = Storage("book_list.json")

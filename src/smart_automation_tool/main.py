@@ -1,5 +1,6 @@
 from smart_automation_tool.convertor import Convertor
 from smart_automation_tool.inventory import Inventory
+from smart_automation_tool.item import Item
 from smart_automation_tool.scraper import Scraper
 from smart_automation_tool.storage import Storage
 
@@ -80,7 +81,7 @@ class Main:
 
     def gen_scrape_books(self):
         try:
-            print(self.__sc_store.save_data(self.__scrap.get_data()))
+            print(self.__sc_store.save_data())
             self.pause()
         except ModuleNotFoundError:
             print("\nPlease install the package 'scrapy' first.")
@@ -89,7 +90,7 @@ class Main:
         try:
             user_input_title = str(input("\nInsert book title: ").strip())
             user_input_price = float(input("\nInsert book price: ").strip())
-            temp_data = {"title": user_input_title, "price": user_input_price}
+            temp_data = Item(user_input_title, user_input_price)
             print(self.__inventory_cus.save_book(temp_data))
             self.pause()
 
@@ -103,11 +104,7 @@ class Main:
             user_input_price = float(input("\nInsert book price: ").strip())
             user_input_stock = str(input("\nInsert book stock (y/n): ").strip())
             is_stock = "In Stock" if user_input_stock.lower() == "y" else "Out of Stock"
-            temp_data = {
-                "title": user_input_title,
-                "price": user_input_price,
-                "is_stock": is_stock,
-            }
+            temp_data = Item(user_input_title, user_input_price, is_stock)
 
             print(self.__inventory_cus.update_data(search_input, temp_data))
             self.pause()
@@ -121,6 +118,30 @@ class Main:
             print(self.__inventory_cus.delete_data(user_input_title))
             self.pause()
 
+        except ModuleNotFoundError:
+            print("\nPlease install the package 'scrapy' first.")
+
+    def export_summary_report(self):
+        try:
+            for inv in self.common_list:
+                temp_data = inv.get_data()
+                total_books = len(temp_data)
+                cheapest_book = min(temp_data, key=lambda x: x["price"])
+                most_expensive_book = max(temp_data, key=lambda x: x["price"])
+                avg_price = sum(x["price"] for x in temp_data) / total_books
+
+                # TODO: need to continue this function -> (get two records in two
+                #  files when call cheapest and expensive | get length of one file
+                #  only now its need to create) - and need to find why miss item
+                #  class and how to combine it this system and best oop
+
+
+                print(total_books)
+                print(cheapest_book)
+                print(most_expensive_book)
+                print(avg_price)
+
+                self.pause()
         except ModuleNotFoundError:
             print("\nPlease install the package 'scrapy' first.")
 
@@ -150,7 +171,7 @@ class Main:
                         case 7:
                             self.delete_book()
                         case 8:
-                            pass
+                            self.export_summary_report()
                         case 9:
                             self.running = False
                 else:
@@ -165,13 +186,10 @@ class Main:
 
 con = Convertor()
 sc = Scraper(con)
-store = Storage("book_list.json")
+store = Storage(sc, "book_list.json")
 
 cus_inventory = Inventory("inventory.json")
 sc_inventory = Inventory("book_list.json")
 
 main = Main(sc, store, sc_inventory, cus_inventory)
 main.run()
-
-# Todo: need to re organize switch method its switch cases need to place inside each
-#  static methods, then this methods need to attach with switch cases.

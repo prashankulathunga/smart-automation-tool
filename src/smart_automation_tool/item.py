@@ -1,5 +1,5 @@
 class Item:
-    def __init__(self, title, price, is_stock):
+    def __init__(self, title, price, is_stock="In stock"):
         self.__title = title
         self.__price = price
         self.__is_stock = is_stock
@@ -15,3 +15,10 @@ class Item:
     @property
     def is_stock(self):
         return self.__is_stock
+
+    def to_dict(self):
+        return {
+            "title": self.__title,
+            "price": self.__price,
+            "is_stock": self.__is_stock,
+        }

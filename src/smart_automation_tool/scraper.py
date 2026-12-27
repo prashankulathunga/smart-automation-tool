@@ -1,6 +1,8 @@
 from bs4 import BeautifulSoup
 import requests
 
+from smart_automation_tool.item import Item
+
 
 class Scraper:
     def __init__(self, convertor):
@@ -47,12 +49,13 @@ class Scraper:
 
         itr_count = self._page_size * (self.count - 1)
 
+        # TODO: need to combine Item().to_dict() ->
+
         for i in range(itr_count):
-            sc_dic = {
-                "title": self.__title_list[i],
-                "price": self.__price_list[i],
-                "is_stock": self.__stock_list[i],
-            }
-            self.__scrap_list.append(sc_dic)
+            sc_dic = Item(
+                title=self.__title_list[i],
+                price=self.__price_list[i], is_stock=self.__stock_list[i],
+            )
+            self.__scrap_list.append(sc_dic.to_dict())
 
         return self.__scrap_list
